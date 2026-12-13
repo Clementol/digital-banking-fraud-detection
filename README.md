@@ -2,7 +2,6 @@
 
 A microservices-based banking backend that demonstrates how modern financial workflows combine synchronous APIs, asynchronous events, Redis, and compensating transactions to provide reliable account operations.
 
-This project is inspired by the digital banking microservices implementation in [this YouTube build](https://www.youtube.com/watch?v=7Upc4iCsSh4&t=22109s). It is an educational system, not a production banking implementation.
 
 ## Why This Project Stands Out
 
@@ -11,7 +10,6 @@ This project is inspired by the digital banking microservices implementation in 
 - **Real-time fraud controls:** Redis-backed velocity, amount-anomaly, and balance-percentage checks evaluate each transfer.
 - **Security verification:** Suspicious transfers enter a five-minute OTP challenge before they can complete.
 - **API gateway protection:** Spring Cloud Gateway routes public traffic and applies Redis-backed rate limiting.
-- **External payment integration:** Razorpay order creation and webhook handling cover the payment lifecycle.
 - **Independent data ownership:** Account, transaction, and payment domains use separate PostgreSQL databases.
 
 ## Architecture
@@ -68,7 +66,6 @@ This demonstrates the core Saga idea: a distributed workflow keeps a durable rec
 | API Gateway | Request routing and Redis-based rate limiting | 8080 |
 | Account Service | Account creation, balance operations, account status | 8081 |
 | Transaction Service | Transfer orchestration, Saga compensation, OTP verification | 8082 |
-| Payment Service | Razorpay orders and payment webhooks | 8083 |
 | Fraud Detection Service | Velocity, amount, and balance-risk evaluation | 8084 |
 | Notification Service | Kafka-driven alerts for OTP, transfers, refunds, and payments | 8085 |
 
@@ -83,7 +80,6 @@ This demonstrates the core Saga idea: a distributed workflow keeps a durable rec
 - PostgreSQL
 - Redis
 - Apache Kafka (KRaft mode)
-- Razorpay Java SDK
 - Maven
 - Docker Compose
 
@@ -112,7 +108,7 @@ Create the following databases:
 - `account_db`
 - `transaction_db`
 - `payment_db`
-
+razorpay
 The default credentials configured in the services are:
 
 ```text
@@ -130,20 +126,7 @@ Use the Redis default port:
 localhost:6379
 ```
 
-### 4. Configure Razorpay
-
-Before starting the Payment Service, replace the placeholder values in `payment-service/src/main/resources/application.yaml`:
-
-```yaml
-razorpay:
-  key-id: rzp_xxx
-  key-secret: rzp_xxx
-  webhook-secret: rzp_xxx
-```
-
-Do not commit real credentials.
-
-### 5. Run the Services
+### 4. Run the Services
 
 Run each module from a separate terminal:
 
@@ -201,23 +184,7 @@ curl -X POST \
   "http://localhost:8080/api/v1/transactions/{transactionId}/verify?otp=123456"
 ```
 
-### Create a Razorpay order
 
-```bash
-curl -X POST http://localhost:8080/api/v1/payments/create-order \
-  -H "Content-Type: application/json" \
-  -d '{
-    "accountNumber": "ACCOUNT_NUMBER",
-    "amount": 499,
-    "description": "Account top-up"
-  }'
-```
-
-Razorpay sends payment status updates to:
-
-```text
-POST /api/v1/payments/webhook
-```
 
 ## Fraud Rules
 
@@ -261,15 +228,3 @@ This repository is intentionally a learning and portfolio implementation. A prod
 - Secrets management and environment-specific configuration
 - Observable metrics, alerts, and machine-learning-based risk scoring
 
-## Test
-
-Run the test suite for each module:
-
-```bash
-cd account-service && ./mvnw test
-cd transaction-service && ./mvnw test
-cd fraud-detection-service && ./mvnw test
-cd payment-service && ./mvnw test
-cd notification-service && ./mvnw test
-cd api-gateway && ./mvnw test
-```
